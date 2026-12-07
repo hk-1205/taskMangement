@@ -2,7 +2,10 @@
 package com.example.task;
 
 import java.util.List;
-
+import org.springframework.stereotype.Service;
+import jakarta.annotation.PostConstruct;
+import jakarta.annotation.PreDestroy;
+@Service
 public class TaskService {
 
     private final TaskRepository repository;
@@ -37,6 +40,15 @@ public class TaskService {
         }
 
         repository.deleteById(id);
+    }
+    @PostConstruct
+    public void initialize() {
+        System.out.println("TaskService Bean initialized!");
+    }
+
+    @PreDestroy
+    public void destroy() {
+        System.out.println("TaskService Bean is being destroyed!");
     }
 }
 

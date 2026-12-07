@@ -1,0 +1,39 @@
+
+package com.example.task;
+
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+
+public class SpringDemo {
+
+    public static void main(String[] args) {
+
+
+        AnnotationConfigApplicationContext context =
+                new AnnotationConfigApplicationContext(AppConfig.class);
+
+
+        TaskService taskService = context.getBean(TaskService.class);
+        TaskRepository repository =context.getBean(TaskRepository.class);
+
+        Task task = new Task(101, "Learn Spring IoC");
+        Task task2 = new Task(102, "Verify dependency injection");
+
+        taskService.addTask(task2);
+
+        System.out.println(repository.findById(102).getTitle());
+
+        taskService.addTask(task);
+
+        Task result = taskService.getTaskById(101);
+
+        System.out.println("Task ID: " + result.getId());
+        System.out.println("Task Title: " + result.getTitle());
+        System.out.println("Completed: " + result.isCompleted());
+        System.out.println(taskService.getClass().getName());
+        System.out.println(repository.getClass().getName());
+
+        // Step 4: Close the Spring container
+        context.close();
+    }
+}
+

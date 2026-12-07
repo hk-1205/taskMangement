@@ -1,10 +1,15 @@
 package com.example.task;
+
+import org.springframework.stereotype.Repository;
+
 import java.util.HashMap;
 import java.util.Map;
 import java.util.List;
 import java.util.ArrayList;
 
+@Repository
 public class InMemoryTaskRepository implements TaskRepository {
+
     private final Map<Integer, Task> taskMap = new HashMap<>();;
 
     @Override
