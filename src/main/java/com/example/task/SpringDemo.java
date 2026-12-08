@@ -26,6 +26,8 @@ public class SpringDemo {
         TaskProcessor t2 =context.getBean(TaskProcessor.class);
 
         taskService.addTask(task2);
+        TaskLogger tasklogger = context.getBean(TaskLogger.class);
+        tasklogger.log("Spring Bean configuration successful");
         Environment environment = context.getEnvironment();
         String[] activeProfiles = context.getEnvironment().getActiveProfiles();
         System.out.println("Active profiles: "
