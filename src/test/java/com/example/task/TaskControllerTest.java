@@ -1,10 +1,10 @@
-package com.example.task;
 
+package com.example.task;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -18,58 +18,71 @@ class TaskControllerTest {
     @Autowired
     private MockMvc mockMvc;
 
-    // Test 1: Hello endpoint
+    // 1. Test Hello API
     @Test
     void testGetHello() throws Exception {
         mockMvc.perform(get("/api/hello"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(
-                        "Hello! Task Management API is running."));
+                        "Hello! Task Management API is running."
+                ));
     }
 
-    // Test 2: Get all tasks
+    // 2. Test GET all tasks
     @Test
     void testGetAllTasks() throws Exception {
         mockMvc.perform(get("/api/tasks"))
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith(
-                        MediaType.APPLICATION_JSON));
+                        MediaType.APPLICATION_JSON
+                ));
     }
 
-    // Test 3: Create a task
+    // 3. Test POST - create valid task
     @Test
     void testCreateTask() throws Exception {
         mockMvc.perform(post("/api/tasks")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
-                                    "id": 101,
-                                    "title": "Learn MockMvc"
+                                    "id": 103,
+                                    "title": "Learn Integration Testing"
                                 }
                                 """))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.id").value(101))
-                .andExpect(jsonPath("$.title").value("Learn MockMvc"))
+                .andExpect(jsonPath("$.id").value(103))
+                .andExpect(jsonPath("$.title")
+                        .value("Learn Integration Testing"))
                 .andExpect(jsonPath("$.completed").value(false));
     }
 
-    // Test 4: Get a task by ID
+    // 4. Test GET task by ID
     @Test
     void testGetTaskById() throws Exception {
-        mockMvc.perform(get("/api/tasks/101"))
+        mockMvc.perform(post("/api/tasks")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                    "id": 104,
+                                    "title": "Test Task"
+                                }
+                                """))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(get("/api/tasks/104"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(101))
-                .andExpect(jsonPath("$.title").value("Learn MockMvc"));
+                .andExpect(jsonPath("$.id").value(104))
+                .andExpect(jsonPath("$.title").value("Test Task"));
     }
 
-    // Test 5: Get a task that does not exist
+    // 5. Test GET nonexistent task
     @Test
     void testGetTaskNotFound() throws Exception {
         mockMvc.perform(get("/api/tasks/9999"))
                 .andExpect(status().isNotFound());
     }
 
-    // Test 6: Create a task with invalid ID
+    // 6. Test POST with invalid ID
     @Test
     void testCreateTaskWithInvalidId() throws Exception {
         mockMvc.perform(post("/api/tasks")
@@ -77,24 +90,38 @@ class TaskControllerTest {
                         .content("""
                                 {
                                     "id": -1,
-                                    "title": "Invalid task"
+                                    "title": "Invalid Task"
                                 }
                                 """))
                 .andExpect(status().isBadRequest());
     }
 
-    // Test 7: Create a task with blank title
+    // 7. Test POST with blank title
     @Test
     void testCreateTaskWithBlankTitle() throws Exception {
         mockMvc.perform(post("/api/tasks")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
-                                    "id": 102,
+                                    "id": 105,
                                     "title": ""
                                 }
                                 """))
                 .andExpect(status().isBadRequest());
     }
+
+    // 8. Test POST with missing ID
+    @Test
+    void testCreateTaskWithMissingId() throws Exception {
+        mockMvc.perform(post("/api/tasks")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                    "title": "Missing ID Task"
+                                }
+                                """))
+                .andExpect(status().isBadRequest());
+    }
 }
+
 
