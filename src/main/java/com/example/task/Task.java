@@ -1,18 +1,38 @@
+
 package com.example.task;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name = "tasks")
 public class Task {
 
-    private final int id;
-    private final String title;
+    @Id
+    private int id;
+
+    @Column(nullable = false)
+    private String title;
+
     private boolean completed;
 
-    public Task(int id, String title) throws IllegalArgumentException {
-        if (title == null || title.isEmpty()) {
-            throw new IllegalArgumentException("Title cannot be null or empty");
+    // Required by JPA / Hibernate
+    protected Task() {
+    }
+
+    // Constructor used by our application
+    public Task(int id, String title) {
+
+        if (id <= 0) {
+            throw new IllegalArgumentException("ID must be greater than 0");
         }
-        if(id<0||id==0){
-            throw new IllegalArgumentException("ID cannot be negative or zero");
+
+        if (title == null || title.isBlank()) {
+            throw new IllegalArgumentException("Title cannot be null or blank");
         }
+
         this.id = id;
         this.title = title;
         this.completed = false;
@@ -34,4 +54,5 @@ public class Task {
         this.completed = true;
     }
 }
+
 
