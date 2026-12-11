@@ -31,4 +31,11 @@ public class InMemoryTaskRepository implements TaskRepository {
     public List<Task> findAll() {
         return new ArrayList<>(taskMap.values());
     }
+    @Override
+    public List<Task> findIncompleteTasks() {
+        return taskMap.values()
+                .stream()
+                .filter(task -> !task.isCompleted())
+                .toList();
+    }
 }

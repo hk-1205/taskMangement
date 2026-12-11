@@ -27,6 +27,9 @@ public class TaskService {
 
         return task;
     }
+    public List<Task> getIncompleteTasks() {
+        return repository.findIncompleteTasks();
+    }
 
     public List<Task> getAllTasks() {
         return repository.findAll();

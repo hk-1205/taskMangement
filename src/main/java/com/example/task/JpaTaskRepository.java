@@ -11,6 +11,7 @@ public class JpaTaskRepository implements TaskRepository {
 
     private final TaskJpaRepository taskJpaRepository;
 
+
     // Constructor injection
     public JpaTaskRepository(TaskJpaRepository taskJpaRepository) {
         this.taskJpaRepository = taskJpaRepository;
@@ -35,4 +36,10 @@ public class JpaTaskRepository implements TaskRepository {
     public List<Task> findAll() {
         return taskJpaRepository.findAll();
     }
+    @Override
+    public List<Task> findIncompleteTasks() {
+        return taskJpaRepository.findByCompletedFalse();
+    }
+
+
 }

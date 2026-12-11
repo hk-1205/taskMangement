@@ -7,4 +7,5 @@ public interface TaskRepository {
     Task findById(int id);
     void  deleteById(int id);
     List<Task> findAll();
+    List<Task> findIncompleteTasks();
 }
