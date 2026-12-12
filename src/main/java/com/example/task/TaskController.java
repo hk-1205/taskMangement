@@ -41,9 +41,13 @@ public class TaskController {
 
     @PostMapping("/tasks")
     public ResponseEntity<Task> createTask(@RequestBody @Valid CreateTaskRequest request) {
-        Task task = new Task(request.getId(), request.getTitle());
-        taskService.addTask(task);
+        Task task = taskService.createTask(request.getId(), request.getTitle(), request.getUserId());
         return ResponseEntity.status(HttpStatus.CREATED).body(task);
+    }
+    @PostMapping("/users")
+    public ResponseEntity<User> createUser(@RequestBody @Valid User user) {
+        taskService.addUser(user);
+        return ResponseEntity.status(HttpStatus.CREATED).body(user);
     }
 }
 

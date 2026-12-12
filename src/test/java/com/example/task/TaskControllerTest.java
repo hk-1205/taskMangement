@@ -10,13 +10,25 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
-
 @SpringBootTest
 @AutoConfigureMockMvc
 class TaskControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    // Helper method: create a user before creating their task
+    private void createTestUser(int userId) throws Exception {
+        mockMvc.perform(post("/api/users")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                    "id": %d,
+                                    "name": "Test User"
+                                }
+                                """.formatted(userId)))
+                .andExpect(status().isCreated());
+    }
 
     // 1. Test Hello API
     @Test
@@ -41,16 +53,19 @@ class TaskControllerTest {
     // 3. Test POST - create valid task
     @Test
     void testCreateTask() throws Exception {
+        createTestUser(9001);
+
         mockMvc.perform(post("/api/tasks")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
-                                    "id": 103,
-                                    "title": "Learn Integration Testing"
+                                    "id": 9103,
+                                    "title": "Learn Integration Testing",
+                                    "userId": 9001
                                 }
                                 """))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.id").value(103))
+                .andExpect(jsonPath("$.id").value(9103))
                 .andExpect(jsonPath("$.title")
                         .value("Learn Integration Testing"))
                 .andExpect(jsonPath("$.completed").value(false));
@@ -59,26 +74,29 @@ class TaskControllerTest {
     // 4. Test GET task by ID
     @Test
     void testGetTaskById() throws Exception {
+        createTestUser(9002);
+
         mockMvc.perform(post("/api/tasks")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
-                                    "id": 104,
-                                    "title": "Test Task"
+                                    "id": 9104,
+                                    "title": "Test Task",
+                                    "userId": 9002
                                 }
                                 """))
                 .andExpect(status().isCreated());
 
-        mockMvc.perform(get("/api/tasks/104"))
+        mockMvc.perform(get("/api/tasks/9104"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(104))
+                .andExpect(jsonPath("$.id").value(9104))
                 .andExpect(jsonPath("$.title").value("Test Task"));
     }
 
     // 5. Test GET nonexistent task
     @Test
     void testGetTaskNotFound() throws Exception {
-        mockMvc.perform(get("/api/tasks/9999"))
+        mockMvc.perform(get("/api/tasks/999999"))
                 .andExpect(status().isNotFound());
     }
 
@@ -90,7 +108,8 @@ class TaskControllerTest {
                         .content("""
                                 {
                                     "id": -1,
-                                    "title": "Invalid Task"
+                                    "title": "Invalid Task",
+                                    "userId": 9003
                                 }
                                 """))
                 .andExpect(status().isBadRequest());
@@ -103,8 +122,9 @@ class TaskControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
-                                    "id": 105,
-                                    "title": ""
+                                    "id": 9105,
+                                    "title": "",
+                                    "userId": 9004
                                 }
                                 """))
                 .andExpect(status().isBadRequest());
@@ -117,11 +137,10 @@ class TaskControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
-                                    "title": "Missing ID Task"
+                                    "title": "Missing ID Task",
+                                    "userId": 9005
                                 }
                                 """))
                 .andExpect(status().isBadRequest());
     }
 }
-
-

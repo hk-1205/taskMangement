@@ -1,4 +1,5 @@
 
+
 package com.example.task;
 
 import org.junit.jupiter.api.Test;
@@ -12,7 +13,8 @@ public class InMemoryTaskRepositoryTest {
     @Test
     public void saveTask() {
         InMemoryTaskRepository taskRepository = new InMemoryTaskRepository();
-        Task task = new Task(1, "Test Task");
+        User user = new User(1, "Test User");
+        Task task = new Task(1, "Test Task", user);
 
         taskRepository.save(task);
 
@@ -22,7 +24,8 @@ public class InMemoryTaskRepositoryTest {
     @Test
     public void findByIdReturnsTask() {
         InMemoryTaskRepository taskRepository = new InMemoryTaskRepository();
-        Task task = new Task(1, "Test Task");
+        User user = new User(1, "Test User");
+        Task task = new Task(1, "Test Task", user);
 
         taskRepository.save(task);
 
@@ -40,7 +43,9 @@ public class InMemoryTaskRepositoryTest {
     @Test
     public void deleteByIdRemovesTask() {
         InMemoryTaskRepository taskRepository = new InMemoryTaskRepository();
-        Task task = new Task(1, "Test Task");
+        User user = new User(1, "Test User");
+        Task task = new Task(1, "Test Task", user);
+
         taskRepository.save(task);
 
         taskRepository.deleteById(1);
@@ -52,10 +57,11 @@ public class InMemoryTaskRepositoryTest {
     @Test
     public void findAllReturnsAllTasks() {
         InMemoryTaskRepository taskRepository = new InMemoryTaskRepository();
+        User user = new User(1, "Test User");
 
-        Task task1 = new Task(1, "Test Task 1");
-        Task task2 = new Task(2, "Test Task 2");
-        Task task3 = new Task(3, "Test Task 3");
+        Task task1 = new Task(1, "Test Task 1", user);
+        Task task2 = new Task(2, "Test Task 2", user);
+        Task task3 = new Task(3, "Test Task 3", user);
 
         taskRepository.save(task1);
         taskRepository.save(task2);
@@ -72,9 +78,10 @@ public class InMemoryTaskRepositoryTest {
     @Test
     public void saveTaskWithSameIdReplacesPreviousTask() {
         InMemoryTaskRepository taskRepository = new InMemoryTaskRepository();
+        User user = new User(1, "Test User");
 
-        Task task1 = new Task(1, "Test Task 1");
-        Task task2 = new Task(1, "Test Task 2");
+        Task task1 = new Task(1, "Test Task 1", user);
+        Task task2 = new Task(1, "Test Task 2", user);
 
         taskRepository.save(task1);
         taskRepository.save(task2);
@@ -83,4 +90,3 @@ public class InMemoryTaskRepositoryTest {
         assertEquals(1, taskRepository.findAll().size());
     }
 }
-
