@@ -12,6 +12,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.http.HttpStatus;
 import jakarta.validation.Valid;
 import java.util.List;
+
+
 @RestController
 @RequestMapping("/api")
 
@@ -28,21 +30,24 @@ public class TaskController {
     }
 
     @GetMapping("/tasks")
-    public List<Task> getAllTasks() {
-        return taskService.getAllTasks();
-
+    public List<TaskResponseDTO> getAllTasks() {
+        return taskService.getAllTasks().stream()
+                .map(task -> new TaskResponseDTO(task.getId(), task.getTitle(), task.isCompleted()))
+                .toList();
     }
 
     @GetMapping("/tasks/{id}")
-    public ResponseEntity<Task> getTaskById(@PathVariable int id) {
+    public ResponseEntity<TaskResponseDTO> getTaskById(@PathVariable int id) {
         Task task = taskService.getTaskById(id);
-        return ResponseEntity.ok(task);
+        TaskResponseDTO response = new TaskResponseDTO(task.getId(), task.getTitle(), task.isCompleted());
+        return ResponseEntity.ok(response);
     }
 
     @PostMapping("/tasks")
-    public ResponseEntity<Task> createTask(@RequestBody @Valid CreateTaskRequest request) {
+    public ResponseEntity<TaskResponseDTO> createTask(@RequestBody @Valid CreateTaskRequest request) {
         Task task = taskService.createTask(request.getId(), request.getTitle(), request.getUserId());
-        return ResponseEntity.status(HttpStatus.CREATED).body(task);
+        TaskResponseDTO response = new TaskResponseDTO(task.getId(), task.getTitle(), task.isCompleted());
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
     @PostMapping("/users")
     public ResponseEntity<User> createUser(@RequestBody @Valid User user) {
