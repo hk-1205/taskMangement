@@ -21,6 +21,7 @@ public class Task {
     @ManyToOne(optional = false)
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
+
     private boolean completed;
 
     // Required by JPA / Hibernate
@@ -28,7 +29,7 @@ public class Task {
     }
 
     // Constructor used by our application
-    public Task(int id, String title,User user) {
+    public Task(int id, String title, User user) {
 
         if (id <= 0) {
             throw new IllegalArgumentException("ID must be greater than 0");
@@ -37,6 +38,7 @@ public class Task {
         if (title == null || title.isBlank()) {
             throw new IllegalArgumentException("Title cannot be null or blank");
         }
+
         if (user == null) {
             throw new IllegalArgumentException("Task must belong to a user");
         }
@@ -45,6 +47,7 @@ public class Task {
         this.id = id;
         this.title = title;
         this.completed = false;
+
         user.addTask(this);
     }
 
@@ -63,8 +66,19 @@ public class Task {
     public void complete() {
         this.completed = true;
     }
+
     public User getUser() {
         return user;
+    }
+
+    // Update only the title of an existing task
+    public void updateTitle(String newTitle) {
+
+        if (newTitle == null || newTitle.isBlank()) {
+            throw new IllegalArgumentException("Title cannot be null or blank");
+        }
+
+        this.title = newTitle;
     }
 }
 

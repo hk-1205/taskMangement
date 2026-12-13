@@ -10,6 +10,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
 @SpringBootTest
 @AutoConfigureMockMvc
 class TaskControllerTest {
@@ -143,4 +144,69 @@ class TaskControllerTest {
                                 """))
                 .andExpect(status().isBadRequest());
     }
+
+    // 9. Test PATCH - update task title
+    @Test
+    void shouldUpdateTaskTitle() throws Exception {
+        createTestUser(9006);
+
+        // Step 1: Create the original task
+        mockMvc.perform(post("/api/tasks")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                    "id": 9106,
+                                    "title": "Original Task",
+                                    "userId": 9006
+                                }
+                                """))
+                .andExpect(status().isCreated());
+
+        // Step 2: Update the task title using PATCH
+        mockMvc.perform(patch("/api/tasks/9106")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                    "title": "Updated Task"
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.title").value("Updated Task"));
+
+        // Step 3: GET the task and verify the update was saved
+        mockMvc.perform(get("/api/tasks/9106"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.title").value("Updated Task"))
+                .andExpect(jsonPath("$.completed").value(false));
+    }
+
+    @Test
+    void shouldDeleteTask() throws Exception {
+        createTestUser(9007);
+
+        mockMvc.perform(post("/api/tasks")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                            {
+                                "id": 9107,
+                                "title": "Task to Delete",
+                                "userId": 9007
+                            }
+                            """))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(delete("/api/tasks/9107"))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/api/tasks/9107"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void shouldReturn404WhenDeletingNonexistentTask() throws Exception {
+        mockMvc.perform(delete("/api/tasks/999999"))
+                .andExpect(status().isNotFound());
+    }
+
 }
+

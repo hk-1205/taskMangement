@@ -7,4 +7,6 @@ import java.util.List;
 public interface TaskJpaRepository extends JpaRepository<Task, Integer> {
 
     List<Task> findByCompletedFalse();
+
 }
+

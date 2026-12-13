@@ -2,9 +2,13 @@
 package com.example.task;
 
 import java.util.List;
+
+import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 @Service
 public class TaskService {
 
@@ -59,6 +63,9 @@ public class TaskService {
     public List<Task> getAllTasks() {
         return repository.findAll();
     }
+    public Page<Task> getAllTasks(Pageable pageable) {
+        return repository.getAllTasks(pageable);
+    }
 
     public void deleteTask(int id) {
         Task task = repository.findById(id);
@@ -68,6 +75,28 @@ public class TaskService {
         }
 
         repository.deleteById(id);
+    }
+
+    @Transactional
+    public Task updateTaskTitle(int id, String newTitle) {
+        System.out.println("PATCH endpoint called with title: " + newTitle);
+        Task task = repository.findById(id);
+
+        if (task == null) {
+            throw new TaskNotFoundException("Task not found with ID: " + id);
+        }
+
+        task.updateTitle(newTitle);
+        repository.save(task);
+        System.out.println("Before update: " + task.getTitle());
+
+        task.updateTitle(newTitle);
+
+        System.out.println("After update: " + task.getTitle());
+
+        repository.save(task);
+
+        return task;
     }
     @PostConstruct
     public void initialize() {

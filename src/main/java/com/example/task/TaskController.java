@@ -1,23 +1,22 @@
 
+
 package com.example.task;
 
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Sort;
 import java.util.List;
-
+import org.springframework.data.domain.Sort;
 
 @RestController
 @RequestMapping("/api")
-
 public class TaskController {
+
     private final TaskService taskService;
 
     public TaskController(TaskService taskService) {
@@ -32,27 +31,100 @@ public class TaskController {
     @GetMapping("/tasks")
     public List<TaskResponseDTO> getAllTasks() {
         return taskService.getAllTasks().stream()
-                .map(task -> new TaskResponseDTO(task.getId(), task.getTitle(), task.isCompleted()))
+                .map(task -> new TaskResponseDTO(
+                        task.getId(),
+                        task.getTitle(),
+                        task.isCompleted()
+                ))
                 .toList();
     }
 
     @GetMapping("/tasks/{id}")
     public ResponseEntity<TaskResponseDTO> getTaskById(@PathVariable int id) {
         Task task = taskService.getTaskById(id);
-        TaskResponseDTO response = new TaskResponseDTO(task.getId(), task.getTitle(), task.isCompleted());
+
+        TaskResponseDTO response = new TaskResponseDTO(
+                task.getId(),
+                task.getTitle(),
+                task.isCompleted()
+        );
+
+        return ResponseEntity.ok(response);
+    }
+
+    @PatchMapping("/tasks/{id}")
+    public ResponseEntity<TaskResponseDTO> updateTaskTitle(
+            @PathVariable int id,
+            @RequestBody @Valid UpdateTaskTitleRequest request
+    ) {
+        Task task = taskService.updateTaskTitle(id, request.getTitle());
+
+        TaskResponseDTO response = new TaskResponseDTO(
+                task.getId(),
+                task.getTitle(),
+                task.isCompleted()
+        );
+
         return ResponseEntity.ok(response);
     }
 
     @PostMapping("/tasks")
-    public ResponseEntity<TaskResponseDTO> createTask(@RequestBody @Valid CreateTaskRequest request) {
-        Task task = taskService.createTask(request.getId(), request.getTitle(), request.getUserId());
-        TaskResponseDTO response = new TaskResponseDTO(task.getId(), task.getTitle(), task.isCompleted());
+    public ResponseEntity<TaskResponseDTO> createTask(
+            @RequestBody @Valid CreateTaskRequest request
+    ) {
+        Task task = taskService.createTask(
+                request.getId(),
+                request.getTitle(),
+                request.getUserId()
+        );
+
+        TaskResponseDTO response = new TaskResponseDTO(
+                task.getId(),
+                task.getTitle(),
+                task.isCompleted()
+        );
+
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
+
     @PostMapping("/users")
-    public ResponseEntity<User> createUser(@RequestBody @Valid User user) {
+    public ResponseEntity<User> createUser(
+            @RequestBody @Valid User user
+    ) {
         taskService.addUser(user);
+
         return ResponseEntity.status(HttpStatus.CREATED).body(user);
     }
-}
 
+    // DELETE task by ID
+    @DeleteMapping("/tasks/{id}")
+    public ResponseEntity<Void> deleteTask(@PathVariable int id) {
+        taskService.deleteTask(id);
+
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/tasks/page")
+    public ResponseEntity<Page<TaskResponseDTO>> getTasksPaginated(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "5") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String direction
+    ) {
+        Sort sort = direction.equalsIgnoreCase("desc")
+                ? Sort.by(sortBy).descending()
+                : Sort.by(sortBy).ascending();
+
+        Pageable pageable = PageRequest.of(page, size, sort);
+
+        Page<TaskResponseDTO> response = taskService.getAllTasks(pageable)
+                .map(task -> new TaskResponseDTO(
+                        task.getId(),
+                        task.getTitle(),
+                        task.isCompleted()
+                ));
+
+        return ResponseEntity.ok(response);
+    }
+
+}
