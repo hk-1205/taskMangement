@@ -59,4 +59,36 @@ public class InMemoryTaskRepository implements TaskRepository {
                 tasks.size()
         );
     }
+    @Override
+    public List<Task> findByTitleContaining(String keyword) {
+        return taskMap.values().stream()
+                .filter(task -> task.getTitle().contains(keyword))
+                .toList();
+    }
+
+    @Override
+    public List<Task> findByTitleStartingWith(String keyword) {
+        return taskMap.values().stream()
+                .filter(task -> task.getTitle().startsWith(keyword))
+                .toList();
+    }
+    @Override
+    public List<Task> searchByTitle(String keyword) {
+        String search = keyword.toLowerCase();
+
+        return taskMap.values().stream()
+                .filter(task -> task.getTitle().toLowerCase().contains(search))
+                .toList();
+    }
+    @Override
+
+
+public List<Task> findCompletedTasks() {
+        return taskMap.values()
+                .stream()
+                .filter(Task::isCompleted)
+                .toList();
+    }
+
 }
+

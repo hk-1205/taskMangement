@@ -126,5 +126,63 @@ public class TaskController {
 
         return ResponseEntity.ok(response);
     }
+    @GetMapping("/tasks/search")
+    public List<TaskResponseDTO> searchTasks(
+            @RequestParam String keyword
+    ) {
+        return taskService.searchTasksByTitle(keyword).stream()
+                .map(task -> new TaskResponseDTO(
+                        task.getId(),
+                        task.getTitle(),
+                        task.isCompleted()
+                ))
+                .toList();
+    }
+
+    @GetMapping("/tasks/search/start")
+    public List<TaskResponseDTO> searchTasksStartingWith(
+            @RequestParam String keyword
+    ) {
+        return taskService.searchTasksStartingWith(keyword).stream()
+                .map(task -> new TaskResponseDTO(
+                        task.getId(),
+                        task.getTitle(),
+                        task.isCompleted()
+                ))
+                .toList();
+    }
+    @GetMapping("/tasks/search/query")
+    public List<TaskResponseDTO> searchTasksUsingQuery(
+            @RequestParam String keyword) {
+
+        return taskService.searchTasksUsingQuery(keyword)
+                .stream()
+                .map(task -> new TaskResponseDTO(
+                        task.getId(),
+                        task.getTitle(),
+                        task.isCompleted()))
+                .toList();
+    }
+    @GetMapping("tasks/incomplete")
+    public List<TaskResponseDTO> getIncompleteTasks() {
+        return taskService.getIncompleteTasks().stream()
+                .map(task -> new TaskResponseDTO(
+                        task.getId(),
+                        task.getTitle(),
+                        task.isCompleted()
+                ))
+                .toList();
+    }
+    @GetMapping("tasks/completed")
+    public List<TaskResponseDTO> getCompletedTasks() {
+        return taskService.getCompletedTasks().stream()
+                .map(task -> new TaskResponseDTO(
+                        task.getId(),
+                        task.getTitle(),
+                        task.isCompleted()
+                ))
+                .toList();
+    }
+
 
 }

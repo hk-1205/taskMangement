@@ -18,5 +18,11 @@ public interface TaskRepository {
     List<Task> findIncompleteTasks();
 
     Page<Task> getAllTasks(Pageable pageable);
+    List<Task> findByTitleContaining(String keyword);
+
+    List<Task> findByTitleStartingWith(String keyword);
+    List<Task> searchByTitle(String keyword);
+
+    List<Task> findCompletedTasks();
 }
 

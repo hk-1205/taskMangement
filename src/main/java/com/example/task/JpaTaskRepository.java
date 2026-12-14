@@ -44,8 +44,26 @@ public class JpaTaskRepository implements TaskRepository {
         return taskJpaRepository.findByCompletedFalse();
     }
     @Override
+    public List<Task> findCompletedTasks() {
+        return taskJpaRepository.findByCompletedTrue();
+    }
+
+    @Override
     public Page<Task> getAllTasks(Pageable pageable) {
         return taskJpaRepository.findAll(pageable);
+    }
+    @Override
+    public List<Task> findByTitleContaining(String keyword) {
+        return taskJpaRepository.findByTitleContaining(keyword);
+    }
+
+    @Override
+    public List<Task> findByTitleStartingWith(String keyword) {
+        return taskJpaRepository.findByTitleStartingWith(keyword);
+    }
+    @Override
+    public List<Task> searchByTitle(String keyword) {
+        return taskJpaRepository.searchByTitle(keyword);
     }
 
 

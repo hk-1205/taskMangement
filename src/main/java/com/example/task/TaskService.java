@@ -59,12 +59,25 @@ public class TaskService {
     public List<Task> getIncompleteTasks() {
         return repository.findIncompleteTasks();
     }
+    public List<Task> getCompletedTasks() {
+        return repository.findCompletedTasks();
+    }
 
     public List<Task> getAllTasks() {
         return repository.findAll();
     }
     public Page<Task> getAllTasks(Pageable pageable) {
         return repository.getAllTasks(pageable);
+    }
+    public List<Task> searchTasksByTitle(String keyword) {
+        return repository.findByTitleContaining(keyword);
+    }
+
+    public List<Task> searchTasksStartingWith(String keyword) {
+        return repository.findByTitleStartingWith(keyword);
+    }
+    public List<Task> searchTasksUsingQuery(String keyword) {
+        return repository.searchByTitle(keyword);
     }
 
     public void deleteTask(int id) {
