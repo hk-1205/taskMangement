@@ -9,6 +9,7 @@ import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 @Service
 public class TaskService {
 
@@ -88,6 +89,24 @@ public class TaskService {
         }
 
         repository.deleteById(id);
+    }
+    public List<Task> filterTasks(String keyword, Boolean completed) {
+
+        Specification<Task> specification =
+                (root, query, criteriaBuilder) -> criteriaBuilder.conjunction();
+        if (keyword != null && !keyword.isBlank()) {
+            specification = specification.and(
+                    TaskSpecifications.hasTitle(keyword)
+            );
+        }
+
+        if (completed != null) {
+            specification = specification.and(
+                    TaskSpecifications.isCompleted(completed)
+            );
+        }
+
+        return repository.filterTasks(specification);
     }
 
     @Transactional

@@ -1,6 +1,6 @@
 
 package com.example.task;
-
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import java.util.List;
@@ -24,5 +24,6 @@ public interface TaskRepository {
     List<Task> searchByTitle(String keyword);
 
     List<Task> findCompletedTasks();
+    List<Task> filterTasks(Specification<Task> specification);
 }
 

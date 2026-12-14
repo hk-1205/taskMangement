@@ -1,5 +1,6 @@
 package com.example.task;
 
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Repository;
 
 import java.util.HashMap;
@@ -13,7 +14,7 @@ import org.springframework.data.domain.PageImpl;
 @Repository
 public class InMemoryTaskRepository implements TaskRepository {
 
-    private final Map<Integer, Task> taskMap = new HashMap<>();;
+    private final Map<Integer, Task> taskMap = new HashMap<>();
 
     @Override
     public void save(Task task) {
@@ -88,6 +89,12 @@ public List<Task> findCompletedTasks() {
                 .stream()
                 .filter(Task::isCompleted)
                 .toList();
+    }
+    @Override
+    public List<Task> filterTasks(Specification<Task> specification) {
+        throw new UnsupportedOperationException(
+                "Dynamic JPA Specifications are not supported by InMemoryTaskRepository"
+        );
     }
 
 }

@@ -5,6 +5,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.context.annotation.Primary;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
+import org.springframework.data.jpa.domain.Specification;
 
 import java.util.List;
 
@@ -64,6 +65,10 @@ public class JpaTaskRepository implements TaskRepository {
     @Override
     public List<Task> searchByTitle(String keyword) {
         return taskJpaRepository.searchByTitle(keyword);
+    }
+    @Override
+    public List<Task> filterTasks(Specification<Task> specification) {
+        return taskJpaRepository.findAll(specification);
     }
 
 

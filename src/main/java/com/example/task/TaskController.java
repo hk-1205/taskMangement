@@ -183,6 +183,20 @@ public class TaskController {
                 ))
                 .toList();
     }
+    @GetMapping("/tasks/filter")
+    public List<TaskResponseDTO> filterTasks(
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) Boolean completed) {
+
+        return taskService.filterTasks(keyword, completed)
+                .stream()
+                .map(task -> new TaskResponseDTO(
+                        task.getId(),
+                        task.getTitle(),
+                        task.isCompleted()
+                ))
+                .toList();
+    }
 
 
 }
