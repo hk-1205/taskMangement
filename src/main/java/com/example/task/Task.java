@@ -7,9 +7,15 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.JoinColumn;
-
+import jakarta.persistence.Index;
 @Entity
-@Table(name = "tasks")
+
+@Table(
+        name = "tasks",
+        indexes = {
+                @Index(name = "idx_task_title", columnList = "title")
+        }
+)
 public class Task {
 
     @Id
