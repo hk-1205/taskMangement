@@ -11,22 +11,47 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 @Service
 public class TaskService {
 
     private final TaskRepository repository;
     private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public TaskService(TaskRepository repository,
-                       UserRepository userRepository) {
+    public TaskService(
+            TaskRepository repository,
+            UserRepository userRepository,
+            PasswordEncoder passwordEncoder) {
+
         this.repository = repository;
         this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Transactional
-    public void addUser(User user) {
+
+    public User registerUser(RegisterUserRequest request) {
+
+        String email = request.getEmail().trim().toLowerCase();
+
+        if (userRepository.findByEmail(email) != null) {
+            throw new IllegalArgumentException("Email is already registered");
+        }
+
+        String hashedPassword = passwordEncoder.encode(request.getPassword());
+
+        User user = new User(
+                request.getId(),
+                request.getName(),
+                email,
+                hashedPassword
+        );
+
         userRepository.save(user);
+
+        return user;
     }
 
     public User getUserById(int id) {

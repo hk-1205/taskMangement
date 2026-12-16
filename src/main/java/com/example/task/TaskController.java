@@ -1,17 +1,18 @@
 
 
+
 package com.example.task;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+
 import jakarta.validation.Valid;
-import org.springframework.data.domain.Sort;
 import java.util.List;
-import org.springframework.data.domain.Sort;
 
 @RestController
 @RequestMapping("/api")
@@ -88,15 +89,22 @@ public class TaskController {
     }
 
     @PostMapping("/users")
-    public ResponseEntity<User> createUser(
-            @RequestBody @Valid User user
+    public ResponseEntity<UserResponseDTO> createUser(
+            @RequestBody @Valid RegisterUserRequest request
     ) {
-        taskService.addUser(user);
+        User user = taskService.registerUser(request);
 
-        return ResponseEntity.status(HttpStatus.CREATED).body(user);
+        UserResponseDTO response = new UserResponseDTO(
+                user.getId(),
+                user.getName(),
+                user.getEmail()
+        );
+
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(response);
     }
 
-    // DELETE task by ID
     @DeleteMapping("/tasks/{id}")
     public ResponseEntity<Void> deleteTask(@PathVariable int id) {
         taskService.deleteTask(id);
@@ -126,10 +134,9 @@ public class TaskController {
 
         return ResponseEntity.ok(response);
     }
+
     @GetMapping("/tasks/search")
-    public List<TaskResponseDTO> searchTasks(
-            @RequestParam String keyword
-    ) {
+    public List<TaskResponseDTO> searchTasks(@RequestParam String keyword) {
         return taskService.searchTasksByTitle(keyword).stream()
                 .map(task -> new TaskResponseDTO(
                         task.getId(),
@@ -151,19 +158,21 @@ public class TaskController {
                 ))
                 .toList();
     }
+
     @GetMapping("/tasks/search/query")
     public List<TaskResponseDTO> searchTasksUsingQuery(
-            @RequestParam String keyword) {
-
-        return taskService.searchTasksUsingQuery(keyword)
-                .stream()
+            @RequestParam String keyword
+    ) {
+        return taskService.searchTasksUsingQuery(keyword).stream()
                 .map(task -> new TaskResponseDTO(
                         task.getId(),
                         task.getTitle(),
-                        task.isCompleted()))
+                        task.isCompleted()
+                ))
                 .toList();
     }
-    @GetMapping("tasks/incomplete")
+
+    @GetMapping("/tasks/incomplete")
     public List<TaskResponseDTO> getIncompleteTasks() {
         return taskService.getIncompleteTasks().stream()
                 .map(task -> new TaskResponseDTO(
@@ -173,7 +182,8 @@ public class TaskController {
                 ))
                 .toList();
     }
-    @GetMapping("tasks/completed")
+
+    @GetMapping("/tasks/completed")
     public List<TaskResponseDTO> getCompletedTasks() {
         return taskService.getCompletedTasks().stream()
                 .map(task -> new TaskResponseDTO(
@@ -183,13 +193,13 @@ public class TaskController {
                 ))
                 .toList();
     }
+
     @GetMapping("/tasks/filter")
     public List<TaskResponseDTO> filterTasks(
             @RequestParam(required = false) String keyword,
-            @RequestParam(required = false) Boolean completed) {
-
-        return taskService.filterTasks(keyword, completed)
-                .stream()
+            @RequestParam(required = false) Boolean completed
+    ) {
+        return taskService.filterTasks(keyword, completed).stream()
                 .map(task -> new TaskResponseDTO(
                         task.getId(),
                         task.getTitle(),
@@ -197,6 +207,4 @@ public class TaskController {
                 ))
                 .toList();
     }
-
-
 }

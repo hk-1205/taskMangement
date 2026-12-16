@@ -1,4 +1,5 @@
 
+
 package com.example.task;
 
 import org.junit.jupiter.api.Test;
@@ -10,7 +11,7 @@ public class TaskMapManagerTest {
     @Test
     public void testAddTask() {
         TaskMapManager tasktest = new TaskMapManager();
-        User user = new User(1, "Test User");
+        User user = new User(1, "Test User", "test1@example.com", "dummy-hash");
         Task task = new Task(101, "get msg from udyan", user);
 
         tasktest.addTask(task);
@@ -22,7 +23,7 @@ public class TaskMapManagerTest {
     @Test
     public void testGetTaskById() {
         TaskMapManager tasktest = new TaskMapManager();
-        User user = new User(1, "Test User");
+        User user = new User(1, "Test User", "test2@example.com", "dummy-hash");
         Task task = new Task(101, "learn hashmap", user);
 
         tasktest.addTask(task);
@@ -40,7 +41,7 @@ public class TaskMapManagerTest {
     @Test
     public void testContainsTask() {
         TaskMapManager tasktest = new TaskMapManager();
-        User user = new User(1, "Test User");
+        User user = new User(1, "Test User", "test3@example.com", "dummy-hash");
         Task task = new Task(101, "learn hashmap", user);
 
         tasktest.addTask(task);
@@ -52,7 +53,7 @@ public class TaskMapManagerTest {
     @Test
     public void testRemoveTaskById() {
         TaskMapManager tasktest = new TaskMapManager();
-        User user = new User(1, "Test User");
+        User user = new User(1, "Test User", "test4@example.com", "dummy-hash");
         Task task = new Task(101, "learn hashmap", user);
 
         tasktest.addTask(task);
@@ -68,7 +69,7 @@ public class TaskMapManagerTest {
 
         assertTrue(tasktest.isEmpty());
 
-        User user = new User(1, "Test User");
+        User user = new User(1, "Test User", "test5@example.com", "dummy-hash");
         Task task = new Task(101, "learn hashmap", user);
 
         tasktest.addTask(task);
@@ -79,7 +80,7 @@ public class TaskMapManagerTest {
     @Test
     public void testDuplicateTaskId() {
         TaskMapManager tasktest = new TaskMapManager();
-        User user = new User(1, "Test User");
+        User user = new User(1, "Test User", "test6@example.com", "dummy-hash");
 
         Task task1 = new Task(101, "learn hashmap", user);
         Task task2 = new Task(101, "learn hashmap again", user);

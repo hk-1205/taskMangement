@@ -1,4 +1,5 @@
 
+
 package com.example.task;
 
 import org.junit.jupiter.api.*;
@@ -14,7 +15,7 @@ public class TaskTest {
 
     @BeforeEach
     public void setUp() {
-        user = new User(1, "Test User");
+        user = new User(1, "Test User", "test@example.com", "dummy-hash");
         task = new Task(1, "Test Task", user);
     }
 
@@ -122,4 +123,3 @@ public class TaskTest {
         assertEquals("Task " + id, myTask.getTitle());
     }
 }
-

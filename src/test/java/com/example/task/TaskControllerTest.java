@@ -8,37 +8,65 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.security.test.context.support.WithAnonymousUser;
+
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import org.junit.jupiter.api.BeforeEach;
+import org.springframework.web.context.WebApplicationContext;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 
 @SpringBootTest
 @AutoConfigureMockMvc
+@WithMockUser
 class TaskControllerTest {
 
     @Autowired
+    private WebApplicationContext context;
+
     private MockMvc mockMvc;
+
+    @BeforeEach
+    void setUp() {
+        mockMvc = MockMvcBuilders
+                .webAppContextSetup(context)
+                .apply(springSecurity())
+                .build();
+    }
+    // Helper method: create a user before creating their task
 
     // Helper method: create a user before creating their task
     private void createTestUser(int userId) throws Exception {
         mockMvc.perform(post("/api/users")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {
-                                    "id": %d,
-                                    "name": "Test User"
-                                }
-                                """.formatted(userId)))
+                            {
+                                "id": %d,
+                                "name": "Test User",
+                                "email": "test%d@example.com",
+                                "password": "TestPassword123"
+                            }
+                            """.formatted(userId, userId)))
                 .andExpect(status().isCreated());
     }
 
-    // 1. Test Hello API
+    // 1. Test public Hello API without authentication
     @Test
+    @WithAnonymousUser
     void testGetHello() throws Exception {
         mockMvc.perform(get("/api/hello"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(
                         "Hello! Task Management API is running."
                 ));
+    }
+    @Test
+    @WithAnonymousUser
+    void shouldRejectUnauthenticatedRequest() throws Exception {
+        mockMvc.perform(get("/api/tasks"))
+                .andExpect(status().isUnauthorized());
     }
 
     // 2. Test GET all tasks
@@ -150,7 +178,6 @@ class TaskControllerTest {
     void shouldUpdateTaskTitle() throws Exception {
         createTestUser(9006);
 
-        // Step 1: Create the original task
         mockMvc.perform(post("/api/tasks")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
@@ -162,7 +189,6 @@ class TaskControllerTest {
                                 """))
                 .andExpect(status().isCreated());
 
-        // Step 2: Update the task title using PATCH
         mockMvc.perform(patch("/api/tasks/9106")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
@@ -173,13 +199,13 @@ class TaskControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.title").value("Updated Task"));
 
-        // Step 3: GET the task and verify the update was saved
         mockMvc.perform(get("/api/tasks/9106"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.title").value("Updated Task"))
                 .andExpect(jsonPath("$.completed").value(false));
     }
 
+    // 10. Test DELETE task
     @Test
     void shouldDeleteTask() throws Exception {
         createTestUser(9007);
@@ -187,12 +213,12 @@ class TaskControllerTest {
         mockMvc.perform(post("/api/tasks")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                            {
-                                "id": 9107,
-                                "title": "Task to Delete",
-                                "userId": 9007
-                            }
-                            """))
+                                {
+                                    "id": 9107,
+                                    "title": "Task to Delete",
+                                    "userId": 9007
+                                }
+                                """))
                 .andExpect(status().isCreated());
 
         mockMvc.perform(delete("/api/tasks/9107"))
@@ -202,6 +228,7 @@ class TaskControllerTest {
                 .andExpect(status().isNotFound());
     }
 
+    // 11. Test deleting nonexistent task
     @Test
     void shouldReturn404WhenDeletingNonexistentTask() throws Exception {
         mockMvc.perform(delete("/api/tasks/999999"))
@@ -209,4 +236,5 @@ class TaskControllerTest {
     }
 
 }
+
 

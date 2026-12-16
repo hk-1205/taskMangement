@@ -2,6 +2,9 @@
 
 package com.example.task;
 
+
+
+
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -13,7 +16,7 @@ public class InMemoryTaskRepositoryTest {
     @Test
     public void saveTask() {
         InMemoryTaskRepository taskRepository = new InMemoryTaskRepository();
-        User user = new User(1, "Test User");
+        User user = new User(1, "Test User", "test1@example.com", "dummy-hash");
         Task task = new Task(1, "Test Task", user);
 
         taskRepository.save(task);
@@ -24,7 +27,7 @@ public class InMemoryTaskRepositoryTest {
     @Test
     public void findByIdReturnsTask() {
         InMemoryTaskRepository taskRepository = new InMemoryTaskRepository();
-        User user = new User(1, "Test User");
+        User user = new User(1, "Test User", "test2@example.com", "dummy-hash");
         Task task = new Task(1, "Test Task", user);
 
         taskRepository.save(task);
@@ -43,11 +46,10 @@ public class InMemoryTaskRepositoryTest {
     @Test
     public void deleteByIdRemovesTask() {
         InMemoryTaskRepository taskRepository = new InMemoryTaskRepository();
-        User user = new User(1, "Test User");
+        User user = new User(1, "Test User", "test3@example.com", "dummy-hash");
         Task task = new Task(1, "Test Task", user);
 
         taskRepository.save(task);
-
         taskRepository.deleteById(1);
 
         assertNull(taskRepository.findById(1));
@@ -57,7 +59,7 @@ public class InMemoryTaskRepositoryTest {
     @Test
     public void findAllReturnsAllTasks() {
         InMemoryTaskRepository taskRepository = new InMemoryTaskRepository();
-        User user = new User(1, "Test User");
+        User user = new User(1, "Test User", "test4@example.com", "dummy-hash");
 
         Task task1 = new Task(1, "Test Task 1", user);
         Task task2 = new Task(2, "Test Task 2", user);
@@ -78,7 +80,7 @@ public class InMemoryTaskRepositoryTest {
     @Test
     public void saveTaskWithSameIdReplacesPreviousTask() {
         InMemoryTaskRepository taskRepository = new InMemoryTaskRepository();
-        User user = new User(1, "Test User");
+        User user = new User(1, "Test User", "test5@example.com", "dummy-hash");
 
         Task task1 = new Task(1, "Test Task 1", user);
         Task task2 = new Task(1, "Test Task 2", user);

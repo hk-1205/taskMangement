@@ -1,5 +1,6 @@
 
 
+
 package com.example.task;
 
 import org.junit.jupiter.api.Test;
@@ -11,7 +12,7 @@ public class TaskManagerTest {
     @Test
     public void testAddTask() {
         TaskManager taskManager = new TaskManager();
-        User user = new User(1, "Test User");
+        User user = new User(1, "Test User", "test1@example.com", "dummy-hash");
         Task task = new Task(1, "Test Task", user);
 
         taskManager.addTask(task);
@@ -23,7 +24,7 @@ public class TaskManagerTest {
     @Test
     public void testRemoveTask() {
         TaskManager taskManager = new TaskManager();
-        User user = new User(1, "Test User");
+        User user = new User(1, "Test User", "test2@example.com", "dummy-hash");
         Task task = new Task(1, "Test Task", user);
 
         taskManager.addTask(task);
@@ -36,7 +37,7 @@ public class TaskManagerTest {
     @Test
     public void testAddMultipleTasks() {
         TaskManager taskManager = new TaskManager();
-        User user = new User(1, "Test User");
+        User user = new User(1, "Test User", "test3@example.com", "dummy-hash");
 
         Task task1 = new Task(1, "Learn Java", user);
         Task task2 = new Task(2, "Learn Collections", user);
@@ -52,7 +53,7 @@ public class TaskManagerTest {
     @Test
     public void testGetByIndex() {
         TaskManager taskManager = new TaskManager();
-        User user = new User(1, "Test User");
+        User user = new User(1, "Test User", "test4@example.com", "dummy-hash");
 
         Task task1 = new Task(1, "Learn Java", user);
         Task task2 = new Task(2, "Learn Collections", user);
@@ -67,7 +68,7 @@ public class TaskManagerTest {
     @Test
     public void testGetByIndexOutOfBounds() {
         TaskManager taskManager = new TaskManager();
-        User user = new User(1, "Test User");
+        User user = new User(1, "Test User", "test5@example.com", "dummy-hash");
 
         Task task1 = new Task(1, "Learn Java", user);
         taskManager.addTask(task1);
@@ -81,7 +82,7 @@ public class TaskManagerTest {
     @Test
     public void testPrintAllTasks() {
         TaskManager taskManager = new TaskManager();
-        User user = new User(1, "Test User");
+        User user = new User(1, "Test User", "test6@example.com", "dummy-hash");
 
         Task task1 = new Task(1, "Learn Java", user);
         Task task2 = new Task(2, "Learn Collections", user);
@@ -93,9 +94,14 @@ public class TaskManagerTest {
         java.io.ByteArrayOutputStream outContent =
                 new java.io.ByteArrayOutputStream();
 
+        java.io.PrintStream originalOut = System.out;
         System.setOut(new java.io.PrintStream(outContent));
 
-        taskManager.printAllTasks();
+        try {
+            taskManager.printAllTasks();
+        } finally {
+            System.setOut(originalOut);
+        }
 
         String expectedOutput =
                 "Task ID: 1, Title: Learn Java" + System.lineSeparator() +
@@ -107,7 +113,7 @@ public class TaskManagerTest {
     @Test
     public void testRemoveTaskByIndex() {
         TaskManager taskManager = new TaskManager();
-        User user = new User(1, "Test User");
+        User user = new User(1, "Test User", "test7@example.com", "dummy-hash");
 
         Task task1 = new Task(1, "Learn Java", user);
         Task task2 = new Task(2, "Learn Collections", user);
