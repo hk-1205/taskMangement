@@ -136,4 +136,50 @@ class TaskAuthorizationTest {
                         .with(authenticateAs("security9201@example.com")))
                 .andExpect(status().isOk());
     }
+    @Test
+    void userOnlyGetsTheirOwnTasks() throws Exception {
+        createTestUser(9301);
+        createTestUser(9302);
+
+        // User A creates a task
+        mockMvc.perform(post("/api/tasks")
+                        .with(authenticateAs("security9301@example.com"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                            {
+                                "id": 9303,
+                                "title": "My Private Task",
+                                "userId": 9301
+                            }
+                            """))
+                .andExpect(status().isCreated());
+
+        // User B creates a task
+        mockMvc.perform(post("/api/tasks")
+                        .with(authenticateAs("security9302@example.com"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                            {
+                                "id": 9304,
+                                "title": "Another Users Task",
+                                "userId": 9302
+                            }
+                            """))
+                .andExpect(status().isCreated());
+
+        // User A requests their task list
+        mockMvc.perform(get("/api/tasks")
+                        .with(authenticateAs("security9301@example.com")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(
+                        org.hamcrest.Matchers.containsString("My Private Task")
+                ))
+                .andExpect(content().string(
+                        org.hamcrest.Matchers.not(
+                                org.hamcrest.Matchers.containsString(
+                                        "Another Users Task"
+                                )
+                        )
+                ));
+    }
 }
