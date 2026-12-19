@@ -27,7 +27,8 @@ class TaskControllerTest {
     private WebApplicationContext context;
 
     private MockMvc mockMvc;
-
+    @Autowired
+    private UserRepository userRepository;
     @BeforeEach
     void setUp() {
         mockMvc = MockMvcBuilders
@@ -39,6 +40,11 @@ class TaskControllerTest {
 
     // Helper method: create a user before creating their task
     private void createTestUser(int userId) throws Exception {
+
+        if (userRepository.findById(userId) != null) {
+            return;
+        }
+
         mockMvc.perform(post("/api/users")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
@@ -51,7 +57,6 @@ class TaskControllerTest {
                             """.formatted(userId, userId)))
                 .andExpect(status().isCreated());
     }
-
     // 1. Test public Hello API without authentication
     @Test
     @WithAnonymousUser
