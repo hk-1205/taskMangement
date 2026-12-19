@@ -39,20 +39,38 @@ class TaskAuthorizationTest {
     }
 
     private void createTestUser(int userId) throws Exception {
-        if (userRepository.findById(userId) != null) {
-            return;
+        String email = "security" + userId + "@example.com";
+
+        User existingUser = userRepository.findById(userId);
+
+        if (existingUser != null) {
+            if (email.equalsIgnoreCase(existingUser.getEmail())) {
+                return;
+            }
+
+            throw new IllegalStateException(
+                    "Test user ID " + userId
+                            + " already exists with a different email: "
+                            + existingUser.getEmail()
+            );
+        }
+
+        if (userRepository.findByEmail(email) != null) {
+            throw new IllegalStateException(
+                    "Test email already exists for another user: " + email
+            );
         }
 
         mockMvc.perform(post("/api/users")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {
-                                    "id": %d,
-                                    "name": "Test User",
-                                    "email": "security%d@example.com",
-                                    "password": "TestPassword123"
-                                }
-                                """.formatted(userId, userId)))
+                            {
+                                "id": %d,
+                                "name": "Test User",
+                                "email": "%s",
+                                "password": "TestPassword123"
+                            }
+                            """.formatted(userId, email)))
                 .andExpect(status().isCreated());
     }
 
@@ -63,45 +81,45 @@ class TaskAuthorizationTest {
 
     @Test
     void userCannotAccessAnotherUsersTask() throws Exception {
-        createTestUser(9201);
-        createTestUser(9202);
+        createTestUser(9501);
+        createTestUser(9502);
 
         mockMvc.perform(post("/api/tasks")
-                        .with(authenticateAs("security9201@example.com"))
+                        .with(authenticateAs("security9501@example.com"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
-                                    "id": 9203,
+                                    "id": 9503,
                                     "title": "Private Task",
-                                    "userId": 9201
+                                    "userId": 9501
                                 }
                                 """))
                 .andExpect(status().isCreated());
 
-        mockMvc.perform(get("/api/tasks/9203")
-                        .with(authenticateAs("security9202@example.com")))
+        mockMvc.perform(get("/api/tasks/9503")
+                        .with(authenticateAs("security9502@example.com")))
                 .andExpect(status().isNotFound());
     }
 
     @Test
     void userCannotUpdateAnotherUsersTask() throws Exception {
-        createTestUser(9201);
-        createTestUser(9202);
+        createTestUser(9501);
+        createTestUser(9502);
 
         mockMvc.perform(post("/api/tasks")
-                        .with(authenticateAs("security9201@example.com"))
+                        .with(authenticateAs("security9501@example.com"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
-                                    "id": 9204,
+                                    "id": 9504,
                                     "title": "Original Task",
-                                    "userId": 9201
+                                    "userId": 9501
                                 }
                                 """))
                 .andExpect(status().isCreated());
 
-        mockMvc.perform(patch("/api/tasks/9204")
-                        .with(authenticateAs("security9202@example.com"))
+        mockMvc.perform(patch("/api/tasks/9504")
+                        .with(authenticateAs("security9502@example.com"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
@@ -113,63 +131,63 @@ class TaskAuthorizationTest {
 
     @Test
     void userCannotDeleteAnotherUsersTask() throws Exception {
-        createTestUser(9201);
-        createTestUser(9202);
+        createTestUser(9501);
+        createTestUser(9502);
 
         mockMvc.perform(post("/api/tasks")
-                        .with(authenticateAs("security9201@example.com"))
+                        .with(authenticateAs("security9501@example.com"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
-                                    "id": 9205,
+                                    "id": 9505,
                                     "title": "Protected Task",
-                                    "userId": 9201
+                                    "userId": 9501
                                 }
                                 """))
                 .andExpect(status().isCreated());
 
-        mockMvc.perform(delete("/api/tasks/9205")
-                        .with(authenticateAs("security9202@example.com")))
+        mockMvc.perform(delete("/api/tasks/9505")
+                        .with(authenticateAs("security9502@example.com")))
                 .andExpect(status().isNotFound());
 
-        mockMvc.perform(get("/api/tasks/9205")
-                        .with(authenticateAs("security9201@example.com")))
+        mockMvc.perform(get("/api/tasks/9505")
+                        .with(authenticateAs("security9501@example.com")))
                 .andExpect(status().isOk());
     }
     @Test
     void userOnlyGetsTheirOwnTasks() throws Exception {
-        createTestUser(9301);
-        createTestUser(9302);
+        createTestUser(9501);
+        createTestUser(9502);
 
         // User A creates a task
         mockMvc.perform(post("/api/tasks")
-                        .with(authenticateAs("security9301@example.com"))
+                        .with(authenticateAs("security9501@example.com"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                             {
-                                "id": 9303,
+                                "id": 9503,
                                 "title": "My Private Task",
-                                "userId": 9301
+                                "userId": 9501
                             }
                             """))
                 .andExpect(status().isCreated());
 
         // User B creates a task
         mockMvc.perform(post("/api/tasks")
-                        .with(authenticateAs("security9302@example.com"))
+                        .with(authenticateAs("security9502@example.com"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                             {
-                                "id": 9304,
+                                "id": 9504,
                                 "title": "Another Users Task",
-                                "userId": 9302
+                                "userId": 9502
                             }
                             """))
                 .andExpect(status().isCreated());
 
         // User A requests their task list
         mockMvc.perform(get("/api/tasks")
-                        .with(authenticateAs("security9301@example.com")))
+                        .with(authenticateAs("security9501@example.com")))
                 .andExpect(status().isOk())
                 .andExpect(content().string(
                         org.hamcrest.Matchers.containsString("My Private Task")
