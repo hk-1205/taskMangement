@@ -8,6 +8,7 @@ import jakarta.annotation.PreDestroy;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,7 +32,6 @@ public class TaskService {
     }
 
     @Transactional
-
     public User registerUser(RegisterUserRequest request) {
 
         String email = request.getEmail().trim().toLowerCase();
@@ -65,6 +65,17 @@ public class TaskService {
         return user;
     }
 
+    public int getUserIdByEmail(String email) {
+        User user = userRepository.findByEmail(email);
+
+        if (user == null) {
+            throw new IllegalArgumentException(
+                    "Authenticated user not found");
+        }
+
+        return user.getId();
+    }
+
     @Transactional
     public void addTask(Task task) {
         repository.save(task);
@@ -72,6 +83,7 @@ public class TaskService {
 
     @Transactional
     public Task createTask(int id, String title, int userId) {
+
         User user = getUserById(userId);
 
         Task task = new Task(id, title, user);
@@ -91,6 +103,108 @@ public class TaskService {
 
         return task;
     }
+
+    public Task getTaskByIdAndUserId(int taskId, int userId) {
+
+        Task task = repository.findByIdAndUserId(taskId, userId);
+
+        if (task == null) {
+            throw new TaskNotFoundException(
+                    "Task not found for this user with ID: " + taskId);
+        }
+
+        return task;
+    }
+
+    // Return only tasks owned by this user
+    public List<Task> getTasksByUserId(int userId) {
+        return repository.findAll()
+                .stream()
+                .filter(task -> task.getUser() != null
+                        && task.getUser().getId() == userId)
+                .toList();
+    }
+
+    // User-specific pagination
+    public Page<Task> getTasksByUserId(int userId, Pageable pageable) {
+
+        List<Task> userTasks = getTasksByUserId(userId);
+
+        int start = (int) pageable.getOffset();
+
+        if (start >= userTasks.size()) {
+            return new PageImpl<>(List.of(), pageable, userTasks.size());
+        }
+
+        int end = Math.min(start + pageable.getPageSize(), userTasks.size());
+
+        return new PageImpl<>(
+                userTasks.subList(start, end),
+                pageable,
+                userTasks.size()
+        );
+    }
+
+    public List<Task> getIncompleteTasksForUser(int userId) {
+        return getTasksByUserId(userId)
+                .stream()
+                .filter(task -> !task.isCompleted())
+                .toList();
+    }
+
+    public List<Task> getCompletedTasksForUser(int userId) {
+        return getTasksByUserId(userId)
+                .stream()
+                .filter(Task::isCompleted)
+                .toList();
+    }
+
+    public List<Task> searchTasksByUserId(int userId, String keyword) {
+        return getTasksByUserId(userId)
+                .stream()
+                .filter(task -> task.getTitle()
+                        .contains(keyword))
+                .toList();
+    }
+
+    public List<Task> searchTasksStartingWithUserId(
+            int userId, String keyword) {
+
+        return getTasksByUserId(userId)
+                .stream()
+                .filter(task -> task.getTitle()
+                        .startsWith(keyword))
+                .toList();
+    }
+
+    public List<Task> searchTasksUsingQueryForUser(
+            int userId, String keyword) {
+
+        String search = keyword.toLowerCase();
+
+        return getTasksByUserId(userId)
+                .stream()
+                .filter(task -> task.getTitle()
+                        .toLowerCase()
+                        .contains(search))
+                .toList();
+    }
+
+    public List<Task> filterTasksForUser(
+            int userId, String keyword, Boolean completed) {
+
+        return getTasksByUserId(userId)
+                .stream()
+                .filter(task -> keyword == null
+                        || keyword.isBlank()
+                        || task.getTitle().toLowerCase()
+                        .contains(keyword.toLowerCase()))
+                .filter(task -> completed == null
+                        || task.isCompleted() == completed)
+                .toList();
+    }
+
+    // Existing general-purpose methods retained
 
     public List<Task> getIncompleteTasks() {
         return repository.findIncompleteTasks();
@@ -122,6 +236,7 @@ public class TaskService {
 
     @Transactional
     public void deleteTask(int id) {
+
         Task task = repository.findById(id);
 
         if (task == null) {
@@ -130,6 +245,12 @@ public class TaskService {
         }
 
         repository.deleteById(id);
+    }
+
+    @Transactional
+    public void deleteTaskForUser(int taskId, int userId) {
+        getTaskByIdAndUserId(taskId, userId);
+        repository.deleteById(taskId);
     }
 
     public List<Task> filterTasks(String keyword, Boolean completed) {
@@ -155,12 +276,25 @@ public class TaskService {
 
     @Transactional
     public Task updateTaskTitle(int id, String newTitle) {
+
         Task task = repository.findById(id);
 
         if (task == null) {
             throw new TaskNotFoundException(
                     "Task not found with ID: " + id);
         }
+
+        task.updateTitle(newTitle);
+        repository.save(task);
+
+        return task;
+    }
+
+    @Transactional
+    public Task updateTaskTitleForUser(
+            int taskId, int userId, String newTitle) {
+
+        Task task = getTaskByIdAndUserId(taskId, userId);
 
         task.updateTitle(newTitle);
         repository.save(task);
@@ -178,5 +312,6 @@ public class TaskService {
         System.out.println("TaskService Bean is being destroyed!");
     }
 }
+
 
 
